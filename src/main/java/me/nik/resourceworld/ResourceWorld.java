@@ -21,6 +21,7 @@ import me.nik.resourceworld.tasks.AlwaysDay;
 import me.nik.resourceworld.tasks.ResetEndWorld;
 import me.nik.resourceworld.tasks.ResetNetherWorld;
 import me.nik.resourceworld.tasks.ResetWorld;
+import me.nik.resourceworld.utils.ChatUtils;
 import me.nik.resourceworld.utils.WorldDeliveryService;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -194,6 +195,7 @@ public final class ResourceWorld extends JavaPlugin {
         //Handle timestamps
 
         if (Config.Setting.WORLD_ENABLED.getBoolean() && Config.Setting.WORLD_STORE_TIME.getBoolean() && this.data.get().getLong("world.millis") <= 0) {
+            ChatUtils.log("Storing world time on shutdown... " + System.currentTimeMillis());
             this.data.get().set("world.millis", System.currentTimeMillis());
             this.data.save();
             this.data.reload();
@@ -227,12 +229,18 @@ public final class ResourceWorld extends JavaPlugin {
 
                 long timer;
 
+                // if we do not store the time, refresh the timer.
                 if (!Config.Setting.WORLD_STORE_TIME.getBoolean()) {
                     timer = Config.Setting.WORLD_RESETS_INTERVAL.getLong() * 72000L;
+
+                // if the timer was 0, schedule a reset
                 } else if (this.data.get().getLong("world.timer") <= 0) {
                     timer = 120L;
+
                 } else {
+                    // otherwise resume the timer as it was.
                     timer = this.data.get().getLong("world.timer");
+
                 }
 
                 new ResetWorld(this).runTaskTimer(this,

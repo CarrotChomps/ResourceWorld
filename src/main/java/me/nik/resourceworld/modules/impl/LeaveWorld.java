@@ -3,7 +3,9 @@ package me.nik.resourceworld.modules.impl;
 import me.nik.resourceworld.ResourceWorld;
 import me.nik.resourceworld.files.Config;
 import me.nik.resourceworld.modules.ListenerModule;
+import me.nik.resourceworld.utils.ChatUtils;
 import org.bukkit.Bukkit;
+import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -27,7 +29,7 @@ public class LeaveWorld extends ListenerModule {
         boolean inResourceWorld = this.plugin.getResourceWorlds()
                 .values()
                 .stream()
-                .anyMatch(rw -> rw.getName().equals(player.getWorld().getName()));
+                .anyMatch(rw -> rw.isWorld(player.getWorld()));
 
         String path = LAST_RESOURCE_QUIT_WORLD_PATH + "." + player.getUniqueId();
 
@@ -38,14 +40,24 @@ public class LeaveWorld extends ListenerModule {
             return;
         }
 
+        ChatUtils.log("Player " + player.getName() + " logged out of a resource world.");
+
         if (!Config.Setting.SETTINGS_TELEPORT_TO_SPAWN.getBoolean()) {
             return;
         }
 
-        World spawnWorld = Bukkit.getWorld(Config.Setting.SETTINGS_SPAWN_WORLD.getString());
+
+        boolean lazyInit = Config.Setting.WORLD_USE_LAZY_INIT.getBoolean();
+
+        String spawnWorldName = Config.Setting.SETTINGS_SPAWN_WORLD.getString();
+
+        ChatUtils.log("Sending them to " + (lazyInit ? NamespacedKey.minecraft(spawnWorldName) : spawnWorldName));
+
+        World spawnWorld = lazyInit ? Bukkit.getWorld(NamespacedKey.minecraft(spawnWorldName)) :  Bukkit.getWorld(spawnWorldName);
 
         if (spawnWorld != null) {
             player.teleport(spawnWorld.getSpawnLocation());
+            ChatUtils.log("Player " + player.getName() + " arrived at spawn world...");
         }
     }
 

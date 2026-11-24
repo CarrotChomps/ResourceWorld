@@ -64,6 +64,10 @@ public class CustomWorld implements Listener {
         return name;
     }
 
+    public boolean isWorld(World world) {
+        return world().equals(world);
+    }
+
     public CustomWorld generate() {
         if (resetting) {
             throw new IllegalStateException("Cannot generate while resetting world: " + this.name);
