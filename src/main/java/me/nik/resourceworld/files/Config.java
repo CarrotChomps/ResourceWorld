@@ -113,6 +113,7 @@ public class Config {
         WORLD_DISABLE_SUFFOCATION("world.disable_suffocation_damage", true, "Should we disable suffocation damage?"),
         WORLD_DIFFICULTY("world.difficulty", "NORMAL", "Options: EASY , NORMAL , HARD , PEACEFUL"),
         WORLD_KEEP_INVENTORY("world.keep_inventory_on_death", false, "Should players keep their Inventory items if they die inside the Resource World?"),
+        WORLD_ALLOW_NETHER_PORTAL("world.allow_nether_portal", false, "Should players be able to enter the Nether from the Resource World?"),
         WORLD_RESET_ON_STARTUP("world.reset_on_startup", false, "Should we automatically reset the resource world on server startup?", "This overrides the options below"),
         WORLD_RESETS("world.automated_resets", "", "World Reset Properties"),
         WORLD_RESETS_ENABLED("world.automated_resets.enabled", false, "Would you like the Resource World to Automatically Reset?"),

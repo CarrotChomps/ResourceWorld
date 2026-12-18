@@ -441,6 +441,16 @@ public class CustomWorld implements Listener {
             rw.setGameRule(GameRule.KEEP_INVENTORY, true);
         }
 
+        try {
+
+            rw.setGameRule(GameRules.ALLOW_ENTERING_NETHER_USING_PORTALS, Config.Setting.WORLD_ALLOW_NETHER_PORTAL.getBoolean());
+
+        } catch (Exception e) {
+
+            ChatUtils.log("Error while trying to set gamerule \"allow_entering_nether_using_portals\", this can be ignored if you are on a version that doesn't have this gamerule normally: " + e.getMessage());
+
+        }
+
         ChatUtils.log("World Config Applied...");
 
         return this;

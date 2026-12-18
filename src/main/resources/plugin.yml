@@ -6,6 +6,8 @@ authors: [ Nik ]
 description: ${project.description}
 website: https://discord.gg/m7j2Y9H
 softdepend: [ PlaceholderAPI, Vault ]
+libraries:
+  - org.apache.commons:commons-compress:1.28.0
 commands:
   resource:
     description: Unlimited resources!
