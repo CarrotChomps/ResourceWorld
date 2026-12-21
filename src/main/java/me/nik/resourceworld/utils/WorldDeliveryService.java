@@ -60,7 +60,7 @@ public final class WorldDeliveryService {
         int port = Config.Setting.WORLD_DELIVERY_HTTP_PORT.getInt();
         String token = Config.Setting.WORLD_DELIVERY_HTTP_TOKEN.getString();
 
-        // Define the max download size; security and performance reasons.
+        // Define the max download size for security reasons.
         long maxBytes = HttpUtil.getMaxBytes(server, port, token);
 
         Path directory = ResourceWorld.getInstance().getDataFolder().toPath().resolve("packaged").toAbsolutePath().normalize();
@@ -310,8 +310,37 @@ public final class WorldDeliveryService {
             HttpUtil.configureConnection(connection, source, token, timeout, checksum);
 
             // Stream the packaged world directly to the destination server.
-            try (OutputStream output = connection.getOutputStream()) {
-                Files.copy(source, output);
+            try (InputStream input = Files.newInputStream(source);
+                 OutputStream output = connection.getOutputStream()) {
+
+                byte[] buffer = new byte[64 * 1024];
+                int count;
+
+                Config.Setting maxBytesPerSecondSetting = Config.Setting.WORLD_DELIVERY_HTTP_MAX_BYTES_PER_SECOND;
+
+                long maxBytesPerSecond = maxBytesPerSecondSetting.getLong();
+
+                if (maxBytesPerSecond <= 0) {
+                    throw new IOException("Invalid HTTP (" + maxBytesPerSecond + ") delivery rate limit, check config \"" + maxBytesPerSecondSetting.getKey() + "\"");
+                }
+
+                while ((count = input.read(buffer)) != -1) {
+                    long start = System.nanoTime();
+
+                    output.write(buffer, 0, count);
+
+                    long delay = count * 1_000_000_000L / maxBytesPerSecond;
+                    long remaining = delay - (System.nanoTime() - start);
+
+                    if (remaining > 0) {
+                        try {
+                            TimeUnit.NANOSECONDS.sleep(remaining);
+                        } catch (InterruptedException e) {
+                            Thread.currentThread().interrupt();
+                            throw new IOException("Delivery interrupted", e);
+                        }
+                    }
+                }
             }
 
             int status = connection.getResponseCode();

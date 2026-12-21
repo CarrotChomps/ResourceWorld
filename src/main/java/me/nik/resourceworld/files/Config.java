@@ -99,6 +99,7 @@ public class Config {
         WORLD_DELIVERY_HTTP_DESTINATIONS("world.delivery.http.destinations", Collections.emptyList(), "HTTP endpoints to send packaged worlds to"),
         WORLD_DELIVERY_HTTP_TIMEOUT("world.delivery.http.timeout", 60, "HTTP connection and response timeout in seconds"),
         WORLD_DELIVERY_HTTP_MAX_SIZE_MB("world.delivery.http.max_size_mb", 2048, "Maximum accepted HTTP archive size in MB"),
+        WORLD_DELIVERY_HTTP_MAX_BYTES_PER_SECOND("world.delivery.http.max_bytes_per_second", 1048576, "The rate limit for world delivery"),
 
         WORLD_USE_LAZY_INIT("world.use_lazy_init", false, "Allow for the Resource World Plugin to load even if there is already a world with the same named that exists."),
         WORLD_DATAPACK("world.datapack", "resource_world", "The Resource World Data Pack"),

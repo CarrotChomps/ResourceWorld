@@ -85,7 +85,7 @@ public class HttpUtil {
 
         connection.setDoOutput(true);
 
-        connection.setChunkedStreamingMode(HttpUtil.BUFFER_SIZE);
+        connection.setFixedLengthStreamingMode(Files.size(source));
     }
 
     // dont ddos me challenge go
